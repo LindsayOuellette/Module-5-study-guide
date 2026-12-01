@@ -1,0 +1,750 @@
+<title>Regression Study Guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{
+  --bg:#faf8f5;--card:#fff;--ink:#15202b;--ink-mid:#4a5568;--ink-faint:#7b8ba3;
+  --accent:#9c4221;--accent-soft:#fdf0e9;--accent-line:#e8c4a8;
+  --teal:#1b6b6b;--teal-soft:#e6f3f3;--teal-line:#a8d4d4;
+  --ok:#1f6b3f;--ok-soft:#e8f5ec;--ok-line:#a3d9b1;
+  --no:#9b2c2c;--no-soft:#fde8e8;--no-line:#f5a3a3;
+  --gold:#8a6d1f;--gold-soft:#fdf6e3;--gold-line:#e8d48a;
+  --plum:#5b3a76;--plum-soft:#f3eef8;--plum-line:#c4a8e0;
+  --blue:#2c4fa8;--blue-soft:#edf1fc;
+  --line:#e2e0da;--sand:#f5f0e8;
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--sans);font-size:15px;line-height:1.65;color:var(--ink);background:var(--bg);padding:0}
+.top-bar{position:sticky;top:0;z-index:100;background:var(--accent);color:#fff;padding:14px 28px;font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.top-bar span{font-family:var(--sans);font-size:12px;font-weight:500;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:20px}
+.wrap{max-width:860px;margin:0 auto;padding:32px 28px 80px}
+h1{font-family:var(--serif);font-size:32px;font-weight:700;color:var(--accent);margin-bottom:6px}
+.subtitle{color:var(--ink-mid);font-size:15px;margin-bottom:36px}
+h2{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--ink);margin:44px 0 8px;padding-bottom:8px;border-bottom:2px solid var(--accent-line)}
+h2 .num{color:var(--accent);margin-right:6px}
+.intro{color:var(--ink-mid);margin-bottom:20px;font-size:14.5px}
+
+.scenario{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:22px 24px;margin:16px 0 20px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.scenario-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);margin-bottom:8px}
+.scenario p{font-size:15px;color:var(--ink);line-height:1.7}
+
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.opts button{font-family:var(--sans);font-size:14px;padding:10px 18px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;transition:all .2s;font-weight:500;text-align:left;line-height:1.45}
+.opts button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.opts button.correct{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.opts button.wrong{border-color:var(--no);background:var(--no-soft);color:var(--no)}
+.opts button.disabled{pointer-events:none;opacity:.7}
+
+.fb{margin:10px 0 18px;padding:14px 18px;border-radius:8px;font-size:14px;line-height:1.55;display:none}
+.fb.show{display:block;animation:fadeIn .3s ease}
+.fb.ok{background:var(--ok-soft);border:1.5px solid var(--ok-line);color:var(--ok)}
+.fb.no{background:var(--no-soft);border:1.5px solid var(--no-line);color:var(--no)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+pre.r-out{background:#1e1e2e;color:#cdd6f4;font-family:var(--mono);font-size:12.5px;line-height:1.6;padding:20px 22px;border-radius:10px;overflow-x:auto;margin:16px 0;white-space:pre;tab-size:4}
+
+.key{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:16px 20px;margin:16px 0;font-size:14px;line-height:1.6}
+.key strong{color:var(--accent)}
+.key.teal{background:var(--teal-soft);border-color:var(--teal)}.key.teal strong{color:var(--teal)}
+.key.gold{background:var(--gold-soft);border-color:var(--gold)}.key.gold strong{color:var(--gold)}
+.key.plum{background:var(--plum-soft);border-color:var(--plum)}.key.plum strong{color:var(--plum)}
+
+/* IV/DV click-to-place */
+.place-row{display:flex;gap:16px;margin:14px 0;flex-wrap:wrap}
+.place-zone{flex:1;min-width:200px;min-height:56px;border:2px dashed var(--line);border-radius:10px;padding:14px 16px;text-align:center;transition:all .2s;cursor:pointer}
+.place-zone .zlabel{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink-faint);margin-bottom:6px}
+.place-zone.active{border-color:var(--accent);background:var(--accent-soft)}
+.place-zone .placed{font-size:14px;font-weight:600;color:var(--ink);margin-top:4px}
+.choice-items{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.choice-item{font-family:var(--sans);font-size:14px;padding:10px 18px;border:2px solid var(--accent-line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;font-weight:500;transition:all .2s;user-select:none}
+.choice-item:hover{border-color:var(--accent);background:var(--accent-soft)}
+.choice-item.selected{border-color:var(--accent);background:var(--accent);color:#fff}
+.choice-item.used{opacity:.4;pointer-events:none}
+
+.hyp-builder{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:20px 24px;margin:16px 0}
+.hyp-row{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
+.hyp-row .sym{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--plum);min-width:30px}
+.hyp-row select{font-family:var(--sans);font-size:14px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;max-width:100%}
+.hyp-row select:focus{border-color:var(--accent);outline:none}
+
+.check-btn{font-family:var(--sans);font-size:14px;font-weight:600;padding:10px 24px;border:none;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer;transition:all .2s;margin:12px 0}
+.check-btn:hover{background:#7c3118}
+.check-btn:disabled{opacity:.5;cursor:default}
+
+.scatter-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+@media(max-width:600px){.scatter-grid{grid-template-columns:1fr}}
+.scatter-card{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+.scatter-card canvas{display:block;margin:0 auto 10px;border-radius:6px}
+.scatter-card .sc-title{font-size:13px;font-weight:600;margin-bottom:8px;color:var(--ink)}
+.dir-btns{display:flex;gap:8px;justify-content:center}
+.dir-btns button{font-family:var(--sans);font-size:13px;padding:6px 14px;border:2px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;font-weight:600;transition:all .2s}
+.dir-btns button:hover{border-color:var(--accent)}
+.dir-btns button.correct{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.dir-btns button.wrong{border-color:var(--no);background:var(--no-soft);color:var(--no)}
+
+.graph-container{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}
+.graph-container canvas{display:block;width:100%;border-radius:8px}
+.graph-controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.graph-controls label{font-size:13px;font-weight:600;color:var(--ink-mid)}
+.graph-controls select{font-family:var(--sans);font-size:13px;padding:6px 10px;border:2px solid var(--line);border-radius:6px;margin-left:4px}
+
+.score-bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1.5px solid var(--line);padding:10px 28px;display:flex;align-items:center;justify-content:center;gap:20px;z-index:100;font-size:14px;font-weight:600}
+.score-bar .pips{display:flex;gap:6px}
+.score-bar .pip{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);transition:all .3s}
+.score-bar .pip.ok{background:var(--ok);border-color:var(--ok)}
+.score-bar .pip.no{background:var(--no);border-color:var(--no)}
+
+.progress-wrap{margin:24px 0 10px}
+.progress-track{height:8px;background:var(--sand);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .4s ease;width:0}
+.progress-text{font-size:12px;color:var(--ink-faint);margin-top:4px;text-align:right}
+
+@media(max-width:600px){
+  .wrap{padding:20px 16px 80px}
+  h1{font-size:24px}
+  h2{font-size:19px}
+  .place-row{flex-direction:column}
+  .graph-controls{flex-direction:column;align-items:flex-start}
+}
+</style>
+
+<div class="top-bar">Module 5 <span>Study Guide</span></div>
+
+<div class="wrap">
+<h1>Regression: Interactive Study Guide</h1>
+<p class="subtitle">Work through each activity to test your understanding. Your progress is tracked at the bottom.</p>
+
+<div class="progress-wrap">
+  <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+  <div class="progress-text" id="progText">0 / 22 complete</div>
+</div>
+
+<!-- ===== ACTIVITY 1: IV & DV ===== -->
+<h2><span class="num">1</span> Identify the Variables</h2>
+<p class="intro">For each scenario, decide which variable is the independent variable (predictor, X) and which is the dependent variable (outcome, Y). Click on the box you want to fill, then click your answer.</p>
+
+<div class="key teal"><strong>Remember:</strong> The independent variable (IV) is what we use to <em>predict</em>. The dependent variable (DV) is what we're trying to <em>predict</em>. The IV goes on the X-axis and the DV goes on the Y-axis.</div>
+
+<div class="scenario">
+  <div class="scenario-label">Scenario A</div>
+  <p>A graduate student in criminology is writing her dissertation on media consumption and social attitudes. She recruits 120 adults from the community and has them complete a survey. Among other things, the survey asks participants to report how many true crime podcasts they listen to in a typical week. It also includes a validated 50-item scale that measures how suspicious a person is of the people living in their neighborhood. She wants to know whether the number of true crime podcasts a person listens to can predict their level of suspicion toward their neighbors.</p>
+</div>
+<div class="place-row" id="pr1">
+  <div class="place-zone" data-slot="iv" onclick="selectZone(this,1)"><div class="zlabel">Independent Variable (X)</div><div class="placed" id="iv-text-1"></div></div>
+  <div class="place-zone" data-slot="dv" onclick="selectZone(this,1)"><div class="zlabel">Dependent Variable (Y)</div><div class="placed" id="dv-text-1"></div></div>
+</div>
+<div class="choice-items" id="choices1">
+  <div class="choice-item" onclick="placeChoice(this,1,'iv')">Number of true crime podcasts per week</div>
+  <div class="choice-item" onclick="placeChoice(this,1,'dv')">Suspicion-of-neighbors score</div>
+</div>
+<div class="fb" id="fb-ivdv1"></div>
+
+<div class="scenario">
+  <div class="scenario-label">Scenario B</div>
+  <p>A sports psychologist at a Division I university is interested in how off-field habits might influence athletic performance. He recruits 85 student-athletes from various teams and collects data over the course of a semester. Each athlete logs the average number of hours they spend playing video games per day using a tracking app on their phone. At the end of the semester, each athlete completes a computerized reaction-time task where they respond to visual stimuli as quickly as possible, and their average response time in milliseconds is recorded. The psychologist wants to find out whether daily video game hours can predict reaction time on the laboratory task.</p>
+</div>
+<div class="place-row" id="pr2">
+  <div class="place-zone" data-slot="iv" onclick="selectZone(this,2)"><div class="zlabel">Independent Variable (X)</div><div class="placed" id="iv-text-2"></div></div>
+  <div class="place-zone" data-slot="dv" onclick="selectZone(this,2)"><div class="zlabel">Dependent Variable (Y)</div><div class="placed" id="dv-text-2"></div></div>
+</div>
+<div class="choice-items" id="choices2">
+  <div class="choice-item" onclick="placeChoice(this,2,'iv')">Hours of video games per day</div>
+  <div class="choice-item" onclick="placeChoice(this,2,'dv')">Reaction time in milliseconds</div>
+</div>
+<div class="fb" id="fb-ivdv2"></div>
+
+<div class="scenario">
+  <div class="scenario-label">Scenario C</div>
+  <p>A team of organizational psychologists partners with a large technology company to study workplace stress. They survey 200 employees across several departments. As part of the survey, participants provide a screenshot of their email inbox so the researchers can count the number of unread messages sitting in it at that moment. Participants also complete a brief daily anxiety inventory, rating their general anxiety level on a scale from 0 (no anxiety at all) to 10 (extreme anxiety). The research team wants to determine whether the number of unread emails in a person's inbox can predict their self-reported anxiety level.</p>
+</div>
+<div class="place-row" id="pr3">
+  <div class="place-zone" data-slot="iv" onclick="selectZone(this,3)"><div class="zlabel">Independent Variable (X)</div><div class="placed" id="iv-text-3"></div></div>
+  <div class="place-zone" data-slot="dv" onclick="selectZone(this,3)"><div class="zlabel">Dependent Variable (Y)</div><div class="placed" id="dv-text-3"></div></div>
+</div>
+<div class="choice-items" id="choices3">
+  <div class="choice-item" onclick="placeChoice(this,3,'dv')">Daily anxiety rating (0–10)</div>
+  <div class="choice-item" onclick="placeChoice(this,3,'iv')">Number of unread emails</div>
+</div>
+<div class="fb" id="fb-ivdv3"></div>
+
+<!-- ===== ACTIVITY 2: HYPOTHESES ===== -->
+<h2><span class="num">2</span> Null &amp; Alternative Hypotheses</h2>
+<p class="intro">For each scenario, select the correct null hypothesis (H₀) and alternative hypothesis (Hₐ).</p>
+
+<div class="key plum"><strong>Tip:</strong> H₀ always states that the slope (β) equals zero — the predictor has no linear relationship with the outcome. Hₐ states that the slope does not equal zero — there is a relationship.</div>
+
+<div class="scenario">
+  <div class="scenario-label">Scenario D</div>
+  <p>A developmental psychologist is studying the home environments of young children. She visits 75 families with children between the ages of 3 and 5 and counts the total number of houseplants visible in the home. She also administers a well-known life satisfaction inventory to the primary caregiver in each household, which produces a score on a 0 to 100 scale. She is interested in whether the number of houseplants in someone's home can predict their overall life satisfaction. Select the appropriate null and alternative hypotheses for this regression analysis.</p>
+</div>
+<div class="hyp-builder" id="hyp1">
+  <div class="hyp-row">
+    <span class="sym">H₀:</span>
+    <select id="h0-1">
+      <option value="">Select…</option>
+      <option value="correct">The slope for houseplants predicting life satisfaction equals zero (β = 0)</option>
+      <option value="wrong1">The slope for houseplants predicting life satisfaction does not equal zero (β ≠ 0)</option>
+      <option value="wrong2">Life satisfaction equals zero when houseplants equals zero</option>
+    </select>
+  </div>
+  <div class="hyp-row">
+    <span class="sym">Hₐ:</span>
+    <select id="h1-1">
+      <option value="">Select…</option>
+      <option value="wrong1">The slope for houseplants predicting life satisfaction equals zero (β = 0)</option>
+      <option value="correct">The slope for houseplants predicting life satisfaction does not equal zero (β ≠ 0)</option>
+      <option value="wrong2">Houseplants cause life satisfaction to increase</option>
+    </select>
+  </div>
+  <button class="check-btn" onclick="checkHyp('hyp1','h0-1','h1-1','fb-hyp1')">Check</button>
+  <div class="fb" id="fb-hyp1"></div>
+</div>
+
+<div class="scenario">
+  <div class="scenario-label">Scenario E</div>
+  <p>A health researcher at a large public university recruits 90 first-year students for a study on digital habits and sleep. Over the course of two weeks, participants use a time-tracking app to log the number of minutes they spend looking at any screen — phone, laptop, tablet, or television — during the hour before they go to bed each night. At the same time, participants wear an actigraphy device that generates a sleep quality score on a 0 to 100 scale each morning based on movement patterns during the night. The researcher wants to test whether the average number of minutes of screen time before bed predicts sleep quality. Select the appropriate null and alternative hypotheses for this regression.</p>
+</div>
+<div class="hyp-builder" id="hyp2">
+  <div class="hyp-row">
+    <span class="sym">H₀:</span>
+    <select id="h0-2">
+      <option value="">Select…</option>
+      <option value="wrong1">Screen time before bed significantly predicts sleep quality (β ≠ 0)</option>
+      <option value="correct">The slope for screen time predicting sleep quality equals zero (β = 0)</option>
+      <option value="wrong2">Sleep quality is normally distributed</option>
+    </select>
+  </div>
+  <div class="hyp-row">
+    <span class="sym">Hₐ:</span>
+    <select id="h1-2">
+      <option value="">Select…</option>
+      <option value="correct">The slope for screen time predicting sleep quality does not equal zero (β ≠ 0)</option>
+      <option value="wrong1">The slope for screen time predicting sleep quality equals zero (β = 0)</option>
+      <option value="wrong2">Screen time causes poor sleep quality</option>
+    </select>
+  </div>
+  <button class="check-btn" onclick="checkHyp('hyp2','h0-2','h1-2','fb-hyp2')">Check</button>
+  <div class="fb" id="fb-hyp2"></div>
+</div>
+
+<!-- ===== ACTIVITY 3: SLOPE DIRECTION ===== -->
+<h2><span class="num">3</span> Slope Direction</h2>
+<p class="intro">Look at each scatterplot and determine whether the slope is positive (uphill, left to right) or negative (downhill, left to right).</p>
+
+<div class="key gold"><strong>Remember:</strong> A positive slope means as X increases, Y also increases. A negative slope means as X increases, Y decreases. The sign of the slope tells you the direction of the relationship.</div>
+
+<div class="scatter-grid" id="slopeGrid"></div>
+
+<!-- ===== ACTIVITY 4: R OUTPUT ===== -->
+<h2><span class="num">4</span> Interpreting R Output</h2>
+<p class="intro">A researcher collected data from 50 college students. She measured the number of dogs each student walks per week as a side hustle and their total weekly step count in thousands. Here is the output from the analysis. Use it to answer the questions that follow.</p>
+
+<pre class="r-out">lm(formula = step.count ~ dogs.walked, data = students)
+
+Coefficients:
+              Estimate  Std. Error  t value  Pr(>|t|)
+(Intercept)      4.20        1.15    3.652    < .001 ***
+dogs.walked      3.50        0.42    8.333    < .001 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 5.14 on 48 degrees of freedom
+Multiple R-squared:  0.5912,  Adjusted R-squared:  0.5827
+F-statistic: 69.44 on 1 and 48 DF,  p-value: < .001</pre>
+
+<div class="scenario">
+  <div class="scenario-label">Question 1</div>
+  <p>What is the intercept, and what does it mean in the context of this study?</p>
+</div>
+<div class="opts" id="r-q1">
+  <button onclick="ansR(this,'r-q1','fb-rq1',true)">4.20 — the predicted weekly step count (in thousands) for a student who walks zero dogs per week</button>
+  <button onclick="ansR(this,'r-q1','fb-rq1',false)">3.50 — the average number of dogs walked per week in the sample</button>
+  <button onclick="ansR(this,'r-q1','fb-rq1',false)">4.20 — the minimum step count observed in the data</button>
+  <button onclick="ansR(this,'r-q1','fb-rq1',false)">0.5912 — the starting point of the regression line</button>
+</div>
+<div class="fb" id="fb-rq1"></div>
+
+<div class="scenario">
+  <div class="scenario-label">Question 2</div>
+  <p>What is the slope, and what does it tell us?</p>
+</div>
+<div class="opts" id="r-q2">
+  <button onclick="ansR(this,'r-q2','fb-rq2',false)">Students in the sample walk an average of 3.50 dogs per week</button>
+  <button onclick="ansR(this,'r-q2','fb-rq2',false)">Step count decreases by 3,500 for each additional dog walked per week</button>
+  <button onclick="ansR(this,'r-q2','fb-rq2',true)">For each additional dog walked per week, weekly step count is predicted to increase by 3.50 thousand (3,500 steps)</button>
+  <button onclick="ansR(this,'r-q2','fb-rq2',false)">35% of step count variance is explained by dogs walked</button>
+</div>
+<div class="fb" id="fb-rq2"></div>
+
+<div class="scenario">
+  <div class="scenario-label">Question 3</div>
+  <p>Is the slope positive or negative? What does that tell us about the direction of the relationship?</p>
+</div>
+<div class="opts" id="r-q3">
+  <button onclick="ansR(this,'r-q3','fb-rq3',false)">Negative — as dogs walked increases, step count decreases</button>
+  <button onclick="ansR(this,'r-q3','fb-rq3',true)">Positive — as dogs walked increases, step count also increases</button>
+  <button onclick="ansR(this,'r-q3','fb-rq3',false)">Positive — but the direction cannot be determined from this output</button>
+  <button onclick="ansR(this,'r-q3','fb-rq3',false)">Negative — the relationship goes downhill from left to right</button>
+</div>
+<div class="fb" id="fb-rq3"></div>
+
+<div class="scenario">
+  <div class="scenario-label">Question 4</div>
+  <p>What does the Multiple R-squared value tell us?</p>
+</div>
+<div class="opts" id="r-q4">
+  <button onclick="ansR(this,'r-q4','fb-rq4',false)">59.12% of students in the sample walk dogs</button>
+  <button onclick="ansR(this,'r-q4','fb-rq4',false)">The correlation between the two variables is .59</button>
+  <button onclick="ansR(this,'r-q4','fb-rq4',true)">About 59% of the variance in weekly step count is explained by number of dogs walked</button>
+  <button onclick="ansR(this,'r-q4','fb-rq4',false)">The regression model correctly predicts step count 59% of the time</button>
+</div>
+<div class="fb" id="fb-rq4"></div>
+
+<div class="scenario">
+  <div class="scenario-label">Question 5</div>
+  <p>Student A walks 2 dogs per week. Student B walks 8 dogs per week. What is the predicted difference in their weekly step counts?</p>
+</div>
+<div class="opts" id="r-q5">
+  <button onclick="ansR(this,'r-q5','fb-rq5',false)">Student B is predicted to have 3,500 more weekly steps</button>
+  <button onclick="ansR(this,'r-q5','fb-rq5',true)">Student B is predicted to have 21,000 more weekly steps</button>
+  <button onclick="ansR(this,'r-q5','fb-rq5',false)">Student B is predicted to have 28,000 more weekly steps</button>
+  <button onclick="ansR(this,'r-q5','fb-rq5',false)">There is no predicted difference between them</button>
+</div>
+<div class="fb" id="fb-rq5"></div>
+
+<div class="scenario">
+  <div class="scenario-label">Question 6</div>
+  <p>Student C walks 1 dog per week. Student D walks 10 dogs per week. What is the predicted difference in their weekly step counts?</p>
+</div>
+<div class="opts" id="r-q6">
+  <button onclick="ansR(this,'r-q6','fb-rq6',false)">Student D is predicted to have 35,000 more weekly steps</button>
+  <button onclick="ansR(this,'r-q6','fb-rq6',false)">Student D is predicted to have 3,500 more weekly steps</button>
+  <button onclick="ansR(this,'r-q6','fb-rq6',true)">Student D is predicted to have 31,500 more weekly steps</button>
+  <button onclick="ansR(this,'r-q6','fb-rq6',false)">Student D is predicted to have 10,500 more weekly steps</button>
+</div>
+<div class="fb" id="fb-rq6"></div>
+
+<!-- ===== ACTIVITY 5: SECOND R OUTPUT ===== -->
+<h2><span class="num">5</span> Another R Output</h2>
+<p class="intro">A different researcher surveyed 50 adults. She counted the number of unread emails in each person's inbox and had them rate their general calmness on a 0 to 10 scale. Here is the output. Use it to answer the questions below.</p>
+
+<pre class="r-out">lm(formula = calmness ~ unread.emails, data = adults)
+
+Coefficients:
+                Estimate  Std. Error  t value  Pr(>|t|)
+(Intercept)      8.60        0.72   11.944    < .001 ***
+unread.emails   -0.03        0.005  -6.000    < .001 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 1.84 on 48 degrees of freedom
+Multiple R-squared:  0.4286,  Adjusted R-squared:  0.4167
+F-statistic: 36.00 on 1 and 48 DF,  p-value: < .001</pre>
+
+<div class="scenario">
+  <div class="scenario-label">Question 7</div>
+  <p>Is the slope positive or negative? What does the sign of the slope tell us about the relationship between unread emails and calmness?</p>
+</div>
+<div class="opts" id="r-q7">
+  <button onclick="ansR(this,'r-q7','fb-rq7',false)">Positive — as unread emails increase, calmness increases</button>
+  <button onclick="ansR(this,'r-q7','fb-rq7',true)">Negative — as unread emails increase, calmness is predicted to decrease</button>
+  <button onclick="ansR(this,'r-q7','fb-rq7',false)">Positive — the model is statistically significant so the relationship is positive</button>
+  <button onclick="ansR(this,'r-q7','fb-rq7',false)">The direction cannot be determined from R output</button>
+</div>
+<div class="fb" id="fb-rq7"></div>
+
+<div class="scenario">
+  <div class="scenario-label">Question 8</div>
+  <p>Person E has 50 unread emails. Person F has 200 unread emails. What is the predicted difference in their calmness scores?</p>
+</div>
+<div class="opts" id="r-q8">
+  <button onclick="ansR(this,'r-q8','fb-rq8',false)">Person F is predicted to be 1.50 points calmer</button>
+  <button onclick="ansR(this,'r-q8','fb-rq8',false)">Person F is predicted to be 6.00 points less calm</button>
+  <button onclick="ansR(this,'r-q8','fb-rq8',true)">Person F is predicted to be 4.50 points less calm</button>
+  <button onclick="ansR(this,'r-q8','fb-rq8',false)">Person F is predicted to be 0.03 points less calm</button>
+</div>
+<div class="fb" id="fb-rq8"></div>
+
+<div class="scenario">
+  <div class="scenario-label">Question 9</div>
+  <p>What does the Multiple R-squared value tell us about this model?</p>
+</div>
+<div class="opts" id="r-q9">
+  <button onclick="ansR(this,'r-q9','fb-rq9',true)">About 43% of the variance in calmness ratings is explained by number of unread emails</button>
+  <button onclick="ansR(this,'r-q9','fb-rq9',false)">43% of people in the study have too many unread emails</button>
+  <button onclick="ansR(this,'r-q9','fb-rq9',false)">The correlation between the two variables is .43</button>
+  <button onclick="ansR(this,'r-q9','fb-rq9',false)">The model correctly predicts calmness scores 43% of the time</button>
+</div>
+<div class="fb" id="fb-rq9"></div>
+
+<!-- ===== ACTIVITY 6: GRAPH LABELING ===== -->
+<h2><span class="num">6</span> Label the Graph</h2>
+<p class="intro">For each scenario, choose the correct axis labels and regression line direction. The graph will update as you make your selections. When you are done, click Check My Graph.</p>
+
+<div class="scenario">
+  <div class="scenario-label">Scenario F</div>
+  <p>A behavioral economist at a consumer research lab recruits 60 adults for a study on cooking habits and spending. Each participant keeps a detailed log of how many hours they spend cooking meals at home per week over a one-month period. The researcher also collects each participant's total monthly spending on food, including groceries, restaurants, takeout, and delivery. The regression results show a slope of −12.40. Using the information from this scenario, label the graph below.</p>
+</div>
+
+<div class="graph-container" id="graphEx1">
+  <div class="graph-controls">
+    <label>X-axis:
+      <select id="xaxis1">
+        <option value="">Select…</option>
+        <option value="iv">Hours spent cooking per week</option>
+        <option value="dv">Monthly food spending ($)</option>
+      </select>
+    </label>
+    <label>Y-axis:
+      <select id="yaxis1">
+        <option value="">Select…</option>
+        <option value="dv">Monthly food spending ($)</option>
+        <option value="iv">Hours spent cooking per week</option>
+      </select>
+    </label>
+    <label>Line direction:
+      <select id="line1">
+        <option value="">Select…</option>
+        <option value="neg">↘ Downhill (negative)</option>
+        <option value="pos">↗ Uphill (positive)</option>
+      </select>
+    </label>
+  </div>
+  <canvas id="canvas-graph1" height="240"></canvas>
+  <button class="check-btn" onclick="checkGraph(1)">Check My Graph</button>
+  <div class="fb" id="fb-graph1"></div>
+</div>
+
+<div class="scenario">
+  <div class="scenario-label">Scenario G</div>
+  <p>An exercise physiologist at a sports medicine clinic collects data on 55 healthy adults between the ages of 25 and 45. For each participant, she records the average number of minutes they spend doing moderate-to-vigorous physical exercise per day over a six-week period using a wearable fitness tracker. She also measures each participant's VO₂ max — a standard measure of cardiovascular fitness — using a treadmill test at the end of the study period. The regression results show a slope of 0.35. Label the graph below using the information from this scenario.</p>
+</div>
+
+<div class="graph-container" id="graphEx2">
+  <div class="graph-controls">
+    <label>X-axis:
+      <select id="xaxis2">
+        <option value="">Select…</option>
+        <option value="dv">VO₂ max</option>
+        <option value="iv">Minutes of daily exercise</option>
+      </select>
+    </label>
+    <label>Y-axis:
+      <select id="yaxis2">
+        <option value="">Select…</option>
+        <option value="iv">Minutes of daily exercise</option>
+        <option value="dv">VO₂ max</option>
+      </select>
+    </label>
+    <label>Line direction:
+      <select id="line2">
+        <option value="">Select…</option>
+        <option value="pos">↗ Uphill (positive)</option>
+        <option value="neg">↘ Downhill (negative)</option>
+      </select>
+    </label>
+  </div>
+  <canvas id="canvas-graph2" height="240"></canvas>
+  <button class="check-btn" onclick="checkGraph(2)">Check My Graph</button>
+  <div class="fb" id="fb-graph2"></div>
+</div>
+
+<!-- ===== DONE ===== -->
+<div id="doneMsg" style="display:none;margin:40px 0;text-align:center">
+  <div style="font-family:var(--serif);font-size:28px;font-weight:700;color:var(--ok);margin-bottom:8px">Study Guide Complete!</div>
+  <p style="color:var(--ink-mid);font-size:15px" id="finalScore"></p>
+</div>
+
+</div>
+
+<div class="score-bar">
+  <span>Progress:</span>
+  <div class="pips" id="pips"></div>
+  <span id="scoreLabel">0 / 22</span>
+</div>
+
+<script>
+var TOTAL=22, done=0, correct=0;
+var pipsEl=document.getElementById('pips');
+for(var i=0;i<TOTAL;i++){var d=document.createElement('div');d.className='pip';pipsEl.appendChild(d);}
+var pips=pipsEl.children;
+
+function markPip(isOk){
+  pips[done-1].classList.add(isOk?'ok':'no');
+  if(isOk) correct++;
+  document.getElementById('scoreLabel').textContent=done+' / '+TOTAL;
+  document.getElementById('progFill').style.width=(done/TOTAL*100)+'%';
+  document.getElementById('progText').textContent=done+' / '+TOTAL+' complete';
+  if(done===TOTAL){
+    var el=document.getElementById('doneMsg');el.style.display='block';
+    document.getElementById('finalScore').textContent='You got '+correct+' out of '+TOTAL+' correct.';
+    el.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+}
+
+// ===== CLICK-TO-PLACE IV/DV =====
+var activeZone={};  // {scenarioNum: zoneElement}
+var placements={};  // {scenarioNum: {iv: text, dv: text}}
+var ivdvDone={};
+
+function selectZone(el,num){
+  if(ivdvDone[num]) return;
+  // Deselect any active zone for this scenario
+  var row=document.getElementById('pr'+num);
+  row.querySelectorAll('.place-zone').forEach(function(z){z.classList.remove('active');});
+  el.classList.add('active');
+  activeZone[num]=el;
+}
+
+function placeChoice(el,num,correctSlot){
+  if(ivdvDone[num]) return;
+  var zone=activeZone[num];
+  if(!zone){
+    // No zone selected — flash a hint
+    var row=document.getElementById('pr'+num);
+    row.querySelectorAll('.place-zone').forEach(function(z){z.style.borderColor='var(--accent)';});
+    setTimeout(function(){row.querySelectorAll('.place-zone').forEach(function(z){z.style.borderColor='';});},600);
+    return;
+  }
+  var slot=zone.dataset.slot; // 'iv' or 'dv'
+  var textEl=document.getElementById(slot+'-text-'+num);
+
+  // If this zone already had something, free that choice
+  if(textEl.dataset.choiceEl){
+    var old=document.querySelector('#choices'+num+' [data-placed="'+slot+'"]');
+    if(old){old.classList.remove('used');old.removeAttribute('data-placed');}
+  }
+
+  // If this choice was already placed somewhere else, free that zone
+  if(el.dataset.placed){
+    var oldSlot=el.dataset.placed;
+    var oldText=document.getElementById(oldSlot+'-text-'+num);
+    oldText.textContent='';
+    oldText.dataset.choiceEl='';
+  }
+
+  textEl.textContent=el.textContent;
+  textEl.dataset.choiceEl=correctSlot;
+  el.classList.add('used');
+  el.dataset.placed=slot;
+  zone.classList.remove('active');
+  zone.classList.add('filled');
+  activeZone[num]=null;
+
+  // Check if both zones are filled
+  var ivT=document.getElementById('iv-text-'+num);
+  var dvT=document.getElementById('dv-text-'+num);
+  if(ivT.textContent && dvT.textContent){
+    checkIVDV(num,ivT,dvT);
+  }
+}
+
+function checkIVDV(num,ivT,dvT){
+  if(ivdvDone[num]) return;
+  ivdvDone[num]=true;
+  var ivOk=ivT.dataset.choiceEl==='iv';
+  var dvOk=dvT.dataset.choiceEl==='dv';
+  var allOk=ivOk && dvOk;
+  var fb=document.getElementById('fb-ivdv'+num);
+  done++;
+  if(allOk){
+    fb.className='fb show ok';
+    fb.textContent='✓ Correct! The IV (predictor) is on X and the DV (outcome) is on Y.';
+  } else {
+    fb.className='fb show no';
+    fb.textContent='✗ Not quite. The variable the researcher is using to predict goes in the IV (X) box, and the variable being predicted goes in the DV (Y) box.';
+  }
+  markPip(allOk);
+  // Disable
+  document.querySelectorAll('#choices'+num+' .choice-item').forEach(function(c){c.style.pointerEvents='none';c.style.cursor='default';});
+  document.querySelectorAll('#pr'+num+' .place-zone').forEach(function(z){z.style.cursor='default';z.onclick=null;});
+  // Color the zones
+  var row=document.getElementById('pr'+num);
+  var zones=row.querySelectorAll('.place-zone');
+  zones[0].style.borderColor=ivOk?'var(--ok)':'var(--no)';zones[0].style.background=ivOk?'var(--ok-soft)':'var(--no-soft)';zones[0].style.borderStyle='solid';
+  zones[1].style.borderColor=dvOk?'var(--ok)':'var(--no)';zones[1].style.background=dvOk?'var(--ok-soft)':'var(--no-soft)';zones[1].style.borderStyle='solid';
+}
+
+// ===== HYPOTHESES =====
+function checkHyp(wrId,h0Id,h1Id,fbId){
+  var h0=document.getElementById(h0Id).value;
+  var h1=document.getElementById(h1Id).value;
+  var fb=document.getElementById(fbId);
+  if(!h0||!h1){fb.className='fb show no';fb.textContent='Please select both H₀ and Hₐ before checking.';return;}
+  done++;
+  var ok=h0==='correct'&&h1==='correct';
+  if(ok){fb.className='fb show ok';fb.textContent='✓ Correct! H₀ states no relationship (β = 0) and Hₐ states there is a relationship (β ≠ 0).';}
+  else{fb.className='fb show no';fb.textContent='✗ Not quite. H₀ always says the slope equals zero (no relationship). Hₐ says the slope does not equal zero. Also watch out for "causes" — regression shows prediction, not causation.';}
+  markPip(ok);
+  document.getElementById(h0Id).disabled=true;
+  document.getElementById(h1Id).disabled=true;
+  document.querySelector('#'+wrId+' .check-btn').disabled=true;
+}
+
+// ===== SCATTERPLOTS =====
+var scatterData=[
+  {title:"Tattoos vs. Tip Percentage",dir:"pos",pts:[[2,15],[4,18],[1,12],[6,22],[3,16],[8,25],[5,20],[7,23],[0,10],[9,27],[2,14],[5,19]]},
+  {title:"Commute Length vs. Mood Rating",dir:"neg",pts:[[10,8],[20,7],[30,6],[45,5],[60,3],[15,7.5],[35,5.5],[50,4],[5,9],[25,6.5],[40,4.5],[55,3.5]]},
+  {title:"Books Read per Year vs. Vocabulary Score",dir:"pos",pts:[[2,40],[5,52],[10,65],[15,72],[20,80],[1,35],[8,60],[12,68],[18,78],[3,44],[7,55],[25,88]]},
+  {title:"Fast Food Meals per Week vs. Cholesterol",dir:"pos",pts:[[1,170],[3,190],[5,210],[2,180],[4,200],[7,230],[0,160],[6,220],[8,240],[1,175],[3,185],[5,215]]}
+];
+
+function drawScatter(canv,data){
+  var ctx=canv.getContext('2d');
+  var w=canv.width,h=canv.height;
+  var pad={t:10,r:10,b:10,l:10};
+  ctx.clearRect(0,0,w,h);
+  var xs=data.pts.map(function(p){return p[0];}),ys=data.pts.map(function(p){return p[1];});
+  var xmin=Math.min.apply(null,xs),xmax=Math.max.apply(null,xs),ymin=Math.min.apply(null,ys),ymax=Math.max.apply(null,ys);
+  var xr=xmax-xmin||1,yr=ymax-ymin||1;
+  xmin-=xr*.1;xmax+=xr*.1;ymin-=yr*.1;ymax+=yr*.1;
+  function tx(v){return pad.l+(v-xmin)/(xmax-xmin)*(w-pad.l-pad.r);}
+  function ty(v){return pad.t+(1-(v-ymin)/(ymax-ymin))*(h-pad.t-pad.b);}
+  ctx.fillStyle='#9c4221';
+  data.pts.forEach(function(p){ctx.beginPath();ctx.arc(tx(p[0]),ty(p[1]),4,0,Math.PI*2);ctx.fill();});
+}
+
+(function buildScatters(){
+  var grid=document.getElementById('slopeGrid');
+  scatterData.forEach(function(d,i){
+    var card=document.createElement('div');card.className='scatter-card';card.id='sc-'+i;
+    card.innerHTML='<div class="sc-title">'+d.title+'</div><canvas id="sc-canv-'+i+'" width="240" height="160"></canvas><div class="dir-btns"><button onclick="checkDir('+i+',true)">↗ Positive</button><button onclick="checkDir('+i+',false)">↘ Negative</button></div><div class="fb" id="fb-sc-'+i+'" style="margin-top:8px;font-size:13px"></div>';
+    grid.appendChild(card);
+    setTimeout(function(){drawScatter(document.getElementById('sc-canv-'+i),d);},50);
+  });
+})();
+
+function checkDir(i,isPos){
+  var d=scatterData[i];
+  var ok=(isPos&&d.dir==='pos')||(!isPos&&d.dir==='neg');
+  var fb=document.getElementById('fb-sc-'+i);
+  done++;
+  if(ok){fb.className='fb show ok';fb.textContent='✓ Correct!';}
+  else{fb.className='fb show no';fb.textContent='✗ Look at the overall trend — as you move from left to right, does the cloud of dots go up or down?';}
+  markPip(ok);
+  var btns=document.querySelectorAll('#sc-'+i+' .dir-btns button');
+  btns.forEach(function(b){b.disabled=true;b.style.pointerEvents='none';b.style.opacity='.6';});
+  btns[d.dir==='pos'?0:1].classList.add('correct');
+  if(!ok) btns[d.dir==='pos'?1:0].classList.add('wrong');
+}
+
+// ===== R OUTPUT MC =====
+var rFeedback={
+  'fb-rq1':['✓ The intercept is the predicted Y when X = 0. Here, someone who walks zero dogs is predicted to take about 4,200 steps per week.','✗ The intercept is the predicted value of Y when X equals 0. Look at the row labeled "(Intercept)" in the Estimate column.'],
+  'fb-rq2':['✓ The slope tells us the predicted change in Y for each one-unit increase in X. Each additional dog walked per week adds a predicted 3,500 weekly steps.','✗ The slope is in the Estimate column on the row for the predictor variable. It describes how much Y is predicted to change for each one-unit increase in X.'],
+  'fb-rq3':['✓ The slope is positive (3.50, no negative sign), which means as X (dogs walked) goes up, Y (step count) also goes up.','✗ Look at the sign of the Estimate for the predictor. A positive number means the relationship goes uphill; a negative number means it goes downhill.'],
+  'fb-rq4':['✓ Multiple R-squared is the proportion of variance in the DV that is explained by the IV. About 59% of differences in step count can be accounted for by how many dogs are walked.','✗ Multiple R-squared tells us the proportion of variance in the dependent variable that is explained by the independent variable. It is not a percentage of people, a correlation coefficient, or an accuracy percentage.'],
+  'fb-rq5':['✓ The difference in dogs is 8 − 2 = 6. Multiply by the slope: 6 × 3,500 = 21,000 more steps per week for Student B.','✗ Find the difference in X (8 − 2 = 6 dogs), then multiply that difference by the slope (6 × 3,500 = 21,000 steps).'],
+  'fb-rq6':['✓ The difference is 10 − 1 = 9 dogs. Multiply by the slope: 9 × 3,500 = 31,500 more steps per week for Student D.','✗ Find the difference in X (10 − 1 = 9 dogs), then multiply that difference by the slope (9 × 3,500 = 31,500 steps).'],
+  'fb-rq7':['✓ The slope is −0.03 (negative), which tells us that as unread emails increase, calmness is predicted to go down.','✗ Look at the Estimate for the predictor. The negative sign (−0.03) tells you the direction: as X goes up, Y goes down.'],
+  'fb-rq8':['✓ The difference in emails is 200 − 50 = 150. Multiply by the slope: 150 × 0.03 = 4.50 points. Since the slope is negative, Person F is predicted to be 4.50 points less calm.','✗ Find the difference in X (200 − 50 = 150 emails), then multiply by the absolute value of the slope (150 × 0.03 = 4.50). Since the slope is negative, the person with more emails is predicted to be less calm.'],
+  'fb-rq9':['✓ About 43% of the variance in calmness is explained by number of unread emails.','✗ Multiple R-squared tells us the proportion of variance in the DV that is explained by the IV. It is not a percentage of people or a correlation.']
+};
+
+function ansR(btn,qId,fbId,isCorrect){
+  var btns=document.querySelectorAll('#'+qId+' button');
+  btns.forEach(function(b){b.classList.add('disabled');b.disabled=true;});
+  btn.classList.add(isCorrect?'correct':'wrong');
+  var fb=document.getElementById(fbId);
+  done++;
+  fb.className='fb show '+(isCorrect?'ok':'no');
+  fb.textContent=rFeedback[fbId][isCorrect?0:1];
+  markPip(isCorrect);
+}
+
+// ===== GRAPH LABELING =====
+function drawGraph(num){
+  var c=document.getElementById('canvas-graph'+num);
+  if(!c) return;
+  var parent=c.parentElement;
+  c.width=parent.clientWidth-40;
+  var ctx=c.getContext('2d');
+  var w=c.width,h=c.height;
+  var pad={t:20,r:20,b:48,l:64};
+  ctx.clearRect(0,0,w,h);
+
+  var xSel=document.getElementById('xaxis'+num);
+  var ySel=document.getElementById('yaxis'+num);
+  var lnSel=document.getElementById('line'+num);
+  var xLabel=xSel.selectedIndex>0?xSel.options[xSel.selectedIndex].text:'';
+  var yLabel=ySel.selectedIndex>0?ySel.options[ySel.selectedIndex].text:'';
+  var dir=lnSel.value;
+
+  // Grid
+  ctx.strokeStyle='#e2e0da';ctx.lineWidth=1;
+  for(var i=0;i<=4;i++){
+    var x=pad.l+i*(w-pad.l-pad.r)/4;
+    ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,h-pad.b);ctx.stroke();
+    var y=pad.t+i*(h-pad.t-pad.b)/4;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
+  }
+  // Axes
+  ctx.strokeStyle='#15202b';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,h-pad.b);ctx.lineTo(w-pad.r,h-pad.b);ctx.stroke();
+  // Labels
+  ctx.fillStyle='#15202b';ctx.font='bold 13px Inter,-apple-system,sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText(xLabel||'(select X-axis)',(pad.l+w-pad.r)/2,h-10);
+  ctx.save();ctx.translate(16,(pad.t+h-pad.b)/2);ctx.rotate(-Math.PI/2);
+  ctx.fillText(yLabel||'(select Y-axis)',0,0);ctx.restore();
+
+  // Scatter + line if direction selected
+  if(dir){
+    var plotL=pad.l+20,plotR=w-pad.r-20,plotT=pad.t+20,plotB=h-pad.b-20;
+    var ptsTemplate=dir==='pos'?
+      [[.05,.12],[.1,.18],[.15,.22],[.2,.28],[.25,.3],[.3,.35],[.35,.42],[.4,.4],[.45,.48],[.5,.52],[.55,.56],[.6,.58],[.65,.64],[.7,.68],[.75,.72],[.8,.76],[.85,.8],[.9,.85]]:
+      [[.05,.88],[.1,.82],[.15,.78],[.2,.74],[.25,.7],[.3,.66],[.35,.62],[.4,.6],[.45,.55],[.5,.52],[.55,.48],[.6,.44],[.65,.4],[.7,.36],[.75,.32],[.8,.28],[.85,.22],[.9,.15]];
+    ctx.fillStyle='rgba(156,66,33,0.55)';
+    ptsTemplate.forEach(function(p){
+      var px=plotL+p[0]*(plotR-plotL)+(Math.random()-.5)*20;
+      var py=plotT+(1-p[1])*(plotB-plotT)+(Math.random()-.5)*16;
+      ctx.beginPath();ctx.arc(px,py,4.5,0,Math.PI*2);ctx.fill();
+    });
+    // Line
+    ctx.strokeStyle='#9c4221';ctx.lineWidth=3;
+    ctx.beginPath();
+    if(dir==='pos'){ctx.moveTo(plotL,plotB-10);ctx.lineTo(plotR,plotT+10);}
+    else{ctx.moveTo(plotL,plotT+10);ctx.lineTo(plotR,plotB-10);}
+    ctx.stroke();
+  }
+}
+
+function checkGraph(num){
+  var x=document.getElementById('xaxis'+num).value;
+  var y=document.getElementById('yaxis'+num).value;
+  var ln=document.getElementById('line'+num).value;
+  var fb=document.getElementById('fb-graph'+num);
+  if(!x||!y||!ln){fb.className='fb show no';fb.textContent='Please select all three options (X-axis, Y-axis, and line direction) before checking.';return;}
+  done++;
+  var ok=x==='iv'&&y==='dv'&&((num===1&&ln==='neg')||(num===2&&ln==='pos'));
+  if(ok){
+    fb.className='fb show ok';
+    fb.textContent='✓ Correct! The IV (predictor) goes on the X-axis, the DV (outcome) goes on the Y-axis, and the line direction matches the sign of the slope.';
+  } else {
+    var msgs=[];
+    if(x!=='iv') msgs.push('The independent variable (predictor) should be on the X-axis.');
+    if(y!=='dv') msgs.push('The dependent variable (outcome) should be on the Y-axis.');
+    if((num===1&&ln!=='neg')||(num===2&&ln!=='pos')) msgs.push('Check the slope direction from the scenario — a negative slope goes downhill (left to right), and a positive slope goes uphill.');
+    fb.className='fb show no';
+    fb.textContent='✗ '+msgs.join(' ');
+  }
+  markPip(ok);
+  document.getElementById('xaxis'+num).disabled=true;
+  document.getElementById('yaxis'+num).disabled=true;
+  document.getElementById('line'+num).disabled=true;
+  document.querySelector('#graphEx'+num+' .check-btn').disabled=true;
+}
+
+// Wire up live graph updates
+[1,2].forEach(function(num){
+  ['xaxis','yaxis','line'].forEach(function(prefix){
+    document.getElementById(prefix+num).addEventListener('change',function(){drawGraph(num);});
+  });
+});
+
+function initGraphs(){drawGraph(1);drawGraph(2);}
+setTimeout(initGraphs,100);
+window.addEventListener('resize',initGraphs);
+</script>
